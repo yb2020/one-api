@@ -117,5 +117,34 @@ func SetApiRouter(router *gin.Engine) {
 		{
 			groupRoute.GET("/", controller.GetGroups)
 		}
+
+		// Payment routes
+		paymentRoute := apiRouter.Group("/payment")
+		{
+			paymentRoute.GET("/methods", controller.GetPaymentMethods)
+			paymentRoute.GET("/stripe/publishable_key", controller.GetStripePublishableKey)
+			paymentRoute.POST("/callback/stripe", controller.HandleStripeCallback)
+			paymentRoute.POST("/callback/paypal", controller.HandlePayPalCallback)
+			paymentRoute.POST("/callback/worldfirst", controller.HandleWorldFirstCallback)
+			paymentRoute.POST("/mock/complete", controller.CompleteMockPayment)
+		}
+
+		// User order routes
+		orderRoute := apiRouter.Group("/order")
+		orderRoute.Use(middleware.UserAuth())
+		{
+			orderRoute.GET("/", controller.GetUserOrders)
+			orderRoute.GET("/:trade_no", controller.GetOrderStatus)
+			orderRoute.POST("/create", controller.CreatePayment)
+			orderRoute.POST("/cancel/:trade_no", controller.CancelOrder)
+		}
+
+		// Admin order routes
+		adminOrderRoute := apiRouter.Group("/admin/order")
+		adminOrderRoute.Use(middleware.AdminAuth())
+		{
+			adminOrderRoute.GET("/", controller.GetAllOrders)
+			adminOrderRoute.GET("/search", controller.SearchOrders)
+		}
 	}
 }

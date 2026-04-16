@@ -164,3 +164,26 @@ var UserContentRequestTimeout = env.Int("USER_CONTENT_REQUEST_TIMEOUT", 30)
 
 var EnforceIncludeUsage = env.Bool("ENFORCE_INCLUDE_USAGE", false)
 var TestPrompt = env.String("TEST_PROMPT", "Output only your specific model name with no additional text.")
+
+// Payment Configuration - Stripe
+var StripeSecretKey = os.Getenv("STRIPE_SECRET_KEY")
+var StripeWebhookSecret = os.Getenv("STRIPE_WEBHOOK_SECRET")
+var StripePublishableKey = os.Getenv("STRIPE_PUBLISHABLE_KEY")
+
+// Payment Configuration - PayPal
+var PayPalClientId = os.Getenv("PAYPAL_CLIENT_ID")
+var PayPalClientSecret = os.Getenv("PAYPAL_CLIENT_SECRET")
+var PayPalMode = env.String("PAYPAL_MODE", "sandbox") // sandbox or live
+
+// Payment Configuration - World First
+var WorldFirstApiKey = os.Getenv("WORLDFIRST_API_KEY")
+var WorldFirstApiSecret = os.Getenv("WORLDFIRST_API_SECRET")
+var WorldFirstPaymentLink = os.Getenv("WORLDFIRST_PAYMENT_LINK")
+
+// Payment Test Mode - enables mock payment providers for testing
+var PaymentTestMode = os.Getenv("PAYMENT_TEST_MODE") == "true"
+
+// Payment enabled flags
+var StripeEnabled = StripeSecretKey != "" || (PaymentTestMode && os.Getenv("MOCK_STRIPE") != "false")
+var PayPalEnabled = (PayPalClientId != "" && PayPalClientSecret != "") || (PaymentTestMode && os.Getenv("MOCK_PAYPAL") != "false")
+var WorldFirstEnabled = WorldFirstPaymentLink != "" || (PaymentTestMode && os.Getenv("MOCK_WORLDFIRST") != "false")
